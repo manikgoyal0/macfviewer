@@ -1,0 +1,306 @@
+/* Global Styles */
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #111;          /* Dark background */
+  --muted: #888;       /* Muted gray text */
+  --accent: #f0f0f0;   /* Light text */
+  --neon: #00f7ff;     /* Neon cyan */
+  --card-bg: #1a1a1a;  /* Card background */
+}
+
+body {
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  margin: 0;
+  padding: 16px;
+  background: var(--bg);
+  color: var(--accent);
+}
+
+html, body {
+  height: 100%;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.controls input {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  min-width: 200px;
+}
+
+.controls select {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+/* Grid Layout */
+main {
+  margin-top: 16px;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.grid.gallery-grid {
+  display: grid;
+  /* grid-template-columns: repeat(6, 1fr); Force 5 columns */
+   grid-template-columns: repeat(6, minmax(250px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 8px;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  display: block;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+  box-shadow: 0 0 10px var(--neon), 0 0 20px var(--neon);
+  transform: scale(1.02);
+}
+
+.overlay {
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 255, 255, 0.35) 100%);
+  color: var(--neon);
+  font-weight: 500;
+}
+
+/* Thumbnail Box - Maintaining consistent tile height */
+.thumb {
+  width: 100%;
+  aspect-ratio: 4/5;
+  /* padding-top: 142.86%; Ensure consistent tile height */
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #2a2a2a 0%, #111 100%);
+  position: relative;
+}
+
+/* Media inside thumbnail (to fit full image within the tile) */
+.thumb-media {
+  width: 100%;
+  height: 100%;
+  object-fit: contain; /* Show full image without distortion */
+  display: block;
+}
+
+/* Video Thumbnail Specifics */
+.thumb-media.video-thumb {
+  object-fit: contain; /* For videos, fill tile space */
+  width: 100%;
+  height: 100%;
+}
+
+/* Play icon for videos (centered) */
+.video-play-icon {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 5;
+  pointer-events: none;
+  transition: transform 0.12s ease, background 0.12s ease, opacity 0.12s ease;
+  opacity: 0.95;
+}
+
+.video-play-icon::after {
+  content: '';
+  display: block;
+  margin-left: 4px;
+  width: 0;
+  height: 0;
+  border-left: 12px solid white;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+}
+
+/* Scale down play icon slightly on hover */
+.card:hover .video-play-icon {
+  transform: translate(-50%, -50%) scale(1.05);
+  background: rgba(0, 0, 0, 0.65);
+}
+
+/* Overlay on hover (filename + size) */
+.overlay {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 8px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.45) 100%);
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.14s ease;
+  pointer-events: none;
+}
+
+.card:hover .overlay,
+.card:focus-within .overlay {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.overlay .oname {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 70%;
+}
+
+.overlay .osize {
+  opacity: 0.95;
+  font-size: 11px;
+}
+
+/* Empty State */
+.empty {
+  display: none;
+  color: var(--muted);
+  text-align: center;
+  padding: 40px;
+  font-size: 16px;
+}
+
+.lb-caption {
+  color: var(--neon);
+  font-size: 14px;
+  text-shadow: 0 0 4px #0ff;
+}
+
+/* Lightbox Styles */
+.lightbox.hidden {
+  display: none;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+}
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.lightbox-content {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  width: min(1100px, 96vw);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 10px;
+  outline: none;
+}
+
+.lightbox-toolbar {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.lb-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.lb-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* Media container for lightbox */
+.lb-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  max-height: calc(100vh - 140px);
+  overflow: auto;
+}
+
+.lb-media img.lb-img {
+  display: block;
+  max-width: 100%;
+  max-height: 80vh;
+  object-fit: contain;
+}
+
+.lb-media img.lb-img.actual {
+  max-width: none;
+  max-height: none;
+}
+
+.lb-media video.lb-video {
+  max-width: 100%;
+  max-height: 80vh;
+  background: black;
+}
+
+/* Responsive Tweaks */
+@media (max-width: 800px) {
+  .controls input {
+    min-width: 120px;
+  }
+
+  .lightbox-content {
+    width: 94vw;
+  }
+}
